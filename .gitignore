@@ -24,3 +24,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Local blog draft / report
+docs/tdd_lean_demo_report.md
