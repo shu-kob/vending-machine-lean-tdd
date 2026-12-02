@@ -3,6 +3,7 @@
 from .vending_machine import (
     VALID_COINS,
     InsufficientBalanceError,
+    InsufficientChangeError,
     InvalidCoinError,
     InvalidPriceError,
     OutOfStockError,
@@ -12,6 +13,7 @@ from .vending_machine import (
 __all__ = [
     "VALID_COINS",
     "InsufficientBalanceError",
+    "InsufficientChangeError",
     "InvalidCoinError",
     "InvalidPriceError",
     "OutOfStockError",

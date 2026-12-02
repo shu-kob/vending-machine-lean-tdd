@@ -1,4 +1,4 @@
-"""Vending machine implementation (Phase 1: standard TDD version)."""
+"""Vending machine implementation (Phase 3: Lean 4 verified specification)."""
 
 from __future__ import annotations
 
@@ -19,6 +19,10 @@ class OutOfStockError(ValueError):
 
 class InsufficientBalanceError(ValueError):
     """Raised when the inserted balance is less than the item price."""
+
+
+class InsufficientChangeError(ValueError):
+    """Raised when the machine lacks enough change in its change pool."""
 
 
 class VendingMachine:
@@ -52,6 +56,10 @@ class VendingMachine:
             )
 
         change = self.balance - item_price
+        if self.change_pool < change:
+            raise InsufficientChangeError(
+                f"Insufficient change pool: pool={self.change_pool}, required={change}"
+            )
         self.stock -= 1
         self.sales += item_price
         self.dispensed_change += change

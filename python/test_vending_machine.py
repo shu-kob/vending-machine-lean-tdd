@@ -1,9 +1,10 @@
-"""Unit tests for the vending machine (Phase 1: standard TDD suite)."""
+"""Unit tests for the vending machine (Phase 3: includes Lean-discovered edge cases)."""
 
 import pytest
 
 from python.vending_machine import (
     InsufficientBalanceError,
+    InsufficientChangeError,
     InvalidCoinError,
     InvalidPriceError,
     OutOfStockError,
@@ -133,4 +134,50 @@ def test_multiple_operations_preserve_money() -> None:
     assert vm.dispensed_change == 450
     assert vm.balance == 0
     assert vm.total_inserted == 750
+    assert_money_conservation(vm)
+
+
+def test_buy_insufficient_change_pool_raises() -> None:
+    """Edge case discovered by Lean 4: reject purchase when change_pool < balance - price."""
+    vm = VendingMachine(stock=5, change_pool=200)
+    vm.insert(500)
+    with pytest.raises(InsufficientChangeError):
+        vm.buy(120)  # requires 380 yen change, but only 200 yen in pool
+
+    assert vm.balance == 500
+    assert vm.stock == 5
+    assert vm.sales == 0
+    assert vm.change_pool == 200
+    assert vm.change_pool >= 0
+    assert_money_conservation(vm)
+
+    # User can safely recover their money via refund
+    assert vm.refund() == 500
+    assert vm.balance == 0
+    assert_money_conservation(vm)
+
+
+def test_buy_exact_change_pool_boundary_succeeds() -> None:
+    """Boundary case: change_pool == required change succeeds, leaving change_pool == 0."""
+    vm = VendingMachine(stock=5, change_pool=380)
+    vm.insert(500)
+    assert vm.buy(120) == 380
+
+    assert vm.change_pool == 0
+    assert vm.stock == 4
+    assert vm.sales == 120
+    assert_money_conservation(vm)
+
+
+def test_buy_exact_amount_succeeds_even_when_change_pool_is_zero() -> None:
+    """When no change is needed, purchase succeeds even with zero change pool."""
+    vm = VendingMachine(stock=5, change_pool=0)
+    vm.insert(100)
+    vm.insert(10)
+    vm.insert(10)
+    assert vm.buy(120) == 0
+
+    assert vm.change_pool == 0
+    assert vm.stock == 4
+    assert vm.sales == 120
     assert_money_conservation(vm)
